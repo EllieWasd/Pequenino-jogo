@@ -1,12 +1,23 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
-    public int moedas;     // quantas moedas o jogador coletou nesta fase
-    public int pontos;     // pontuação total
+    public int moedas;
+    public int pontos;
     public int faseAtual = 1;
+
+    // Moedas já coletadas nesta fase
+    private HashSet<string> moedasColetadas = new HashSet<string>();
+
+    // "Foto" do progresso no momento em que o checkpoint foi ativado
+    public bool temCheckpoint;
+    public Vector3 checkpointPosicao;
+    private HashSet<string> checkpointMoedas = new HashSet<string>();
+    public int checkpointMoedasQtd;
+    public int checkpointPontos;
 
     private void Awake()
     {
@@ -21,24 +32,37 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Chamado quando o robô coleta uma moeda
-    public void ColetarMoeda(int valorEmPontos)
+    public void ColetarMoeda(int valorEmPontos, string idMoeda)
     {
+        moedasColetadas.Add(idMoeda);
         moedas++;
         pontos += valorEmPontos;
     }
 
-    // Chamado no começo de cada fase: zera as moedas
+    public bool MoedaJaColetada(string idMoeda)
+    {
+        return moedasColetadas.Contains(idMoeda);
+    }
+
+    // Chamado no começo de cada fase: zera moedas e a lista de coletadas
     public void IniciarFase(int numeroFase)
     {
         faseAtual = numeroFase;
         moedas = 0;
+        pontos = 0;
+        moedasColetadas.Clear();
+        temCheckpoint = false;
     }
 
-    // Usado ao carregar um checkpoint ou um save
-    public void DefinirMoedas(int quantidade, int pontuacao)
+    // Guarda o progresso atual como checkpoint
+    public void SalvarCheckpoint(Vector3 posicao)
     {
-        moedas = quantidade;
-        pontos = pontuacao;
+        temCheckpoint = true;
+        checkpointPosicao = posicao;
+        checkpointMoedas = new HashSet<string>(moedasColetadas);
+        checkpointMoedasQtd = moedas;
+        checkpointPontos = pontos;
+
+        Debug.Log("Checkpoint salvo com " + checkpointMoedasQtd + " moedas e " + checkpointPontos + " pontos.");
     }
 }

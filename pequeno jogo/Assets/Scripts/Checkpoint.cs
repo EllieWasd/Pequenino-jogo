@@ -1,16 +1,18 @@
 using UnityEngine;
 
+[RequireComponent(typeof(BoxCollider))]
 public class Checkpoint : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Awake()
     {
-        
+        GetComponent<BoxCollider>().isTrigger = true;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void OnTriggerEnter(Collider other)
     {
-        
+        if (other.GetComponentInParent<PlayerController>() == null) return;
+
+        Debug.Log("Robô entrou no checkpoint");
+        GameManager.Instance.SalvarCheckpoint(transform.position);
     }
 }
